@@ -1,0 +1,175 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["employers"]
+}
+
+enum EmployerOnboardingStep {
+  PROFILE
+  TEAM
+  EXPLORE
+  COMPLETE
+
+  @@schema("employers")
+}
+
+enum EmployerMemberStatus {
+  ACTIVE
+  DISABLED
+
+  @@schema("employers")
+}
+
+enum EmployerEmployeeAffiliateMemberStatus {
+  ACTIVE
+  DISABLED
+
+  @@schema("employers")
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+
+  @@schema("employers")
+}
+
+model Employer {
+  id             String                 @id
+  authUserId     String?                @unique
+  displayName    String
+  taxId          String?                @unique
+  phoneNumber    String?
+  email          String?
+  ciiuCode       String?
+  website        String?
+  onboardingStep EmployerOnboardingStep @default(PROFILE)
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  members        EmployerMember[]
+  invites        EmployerInvite[]
+  employeeAffiliateInvites EmployerEmployeeAffiliateInvite[]
+  employeeAffiliateMembers EmployerEmployeeAffiliateMember[]
+  carePolicy EmployerCarePolicy?
+
+  @@index([authUserId])
+  @@schema("employers")
+}
+
+model EmployerCarePolicy {
+  employerId String @id
+  employer Employer @relation(fields: [employerId], references: [id], onDelete: Cascade)
+
+  requireTicketForCorporateCoverage Boolean @default(true)
+  allowImplicitCareRequestOnBooking Boolean @default(false)
+  noShowNotifyEmployer Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@schema("employers")
+}
+
+model EmployerMember {
+  id          String               @id @default(uuid())
+  employerId  String
+  authUserId  String               @unique
+  firstName   String?
+  lastName    String?
+  productRole String
+  status      EmployerMemberStatus @default(ACTIVE)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  employer    Employer             @relation(fields: [employerId], references: [id], onDelete: Cascade)
+
+  @@unique([employerId, authUserId])
+  @@index([employerId])
+  @@schema("employers")
+}
+
+model EmployerInvite {
+  id               String       @id @default(uuid())
+  employerId       String
+  email            String
+  recipientName    String?
+  inviterDisplayName String?
+  phoneE164        String?
+  productRole      String
+  tokenPlain       String?
+  tokenHash        String       @unique
+  status           InviteStatus @default(PENDING)
+  expiresAt        DateTime
+  inviterAccountId String
+  lastSentAt       DateTime?
+  lastSentChannel  String?
+  sentViaEmailAt   DateTime?
+  sentViaWhatsappAt DateTime?
+  sentCount        Int          @default(0)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  employer         Employer     @relation(fields: [employerId], references: [id], onDelete: Cascade)
+
+  @@index([employerId, status])
+  @@index([email])
+  @@schema("employers")
+}
+
+model EmployerEmployeeAffiliateInvite {
+  id               String       @id @default(uuid())
+  employerId       String
+  firstName        String
+  lastName         String
+  documentId       String
+  email            String?
+  phoneE164        String?
+  inviterDisplayName String?
+  tokenPlain       String?
+  tokenHash        String       @unique
+  status           InviteStatus @default(PENDING)
+  expiresAt        DateTime
+  inviterAccountId String
+  lastSentAt       DateTime?
+  lastSentChannel  String?
+  sentViaEmailAt   DateTime?
+  sentViaWhatsappAt DateTime?
+  sentCount        Int          @default(0)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  employer         Employer     @relation(fields: [employerId], references: [id], onDelete: Cascade)
+
+  @@index([employerId, status])
+  @@index([email])
+  @@index([employerId, documentId])
+  @@schema("employers")
+}
+
+model EmployerEmployeeAffiliateMember {
+  id            String                           @id @default(uuid())
+  employerId    String
+  authUserId    String                           @unique
+  patientId     String?
+  firstName     String?
+  lastName      String?
+  documentId    String
+  email         String?
+  phoneE164     String?
+  status        EmployerEmployeeAffiliateMemberStatus @default(ACTIVE)
+  joinedAt      DateTime                         @default(now())
+  createdAt     DateTime                         @default(now())
+  updatedAt     DateTime                         @updatedAt
+
+  employer Employer @relation(fields: [employerId], references: [id], onDelete: Cascade)
+
+  @@unique([employerId, authUserId])
+  @@unique([employerId, documentId])
+  @@index([employerId, status])
+  @@index([email])
+  @@schema("employers")
+}
