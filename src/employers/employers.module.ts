@@ -12,6 +12,7 @@ import { EmployerEmployeeAffiliateMembersController } from './employer-employee-
 import { EmployeeAffiliatesInternalController } from './employee-affiliates-internal.controller';
 import { EmployerBookingInternalController } from './booking-internal.controller';
 import { EmployerAdminInternalController } from './admin-internal.controller';
+import { DemoInternalController } from './demo-internal.controller';
 import { CommunicationClientService } from './communication-client.service';
 import { AuthClientService } from './auth-client.service';
 import { AuthEventsConsumer } from './auth-events.consumer';
@@ -27,6 +28,7 @@ import { CiiuCatalogService } from './catalogs/ciiu-catalog.service';
     EmployeeAffiliatesInternalController,
     EmployerBookingInternalController,
     EmployerAdminInternalController,
+    DemoInternalController,
     EmployerInvitesController,
     EmployerEmployeeAffiliateInvitesController,
     EmployerEmployeeAffiliateMembersController,
