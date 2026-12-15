@@ -1078,6 +1078,41 @@ export class EmployersService {
     };
   }
 
+  async syncDemoEmployer(input: { employerId: string; mode: 'FRESH' | 'READY' }) {
+    const employer = await this.prisma.employer.findUnique({ where: { id: input.employerId } });
+    if (!employer) {
+      throw new NotFoundException('Empresa demo no encontrada');
+    }
+    await this.prisma.employer.update({
+      where: { id: employer.id },
+      data: {
+        onboardingStep: input.mode === 'READY' ? EmployerOnboardingStep.COMPLETE : EmployerOnboardingStep.PROFILE,
+      },
+    });
+    return { ok: true, employerId: employer.id };
+  }
+
+  async syncDemoMember(input: {
+    employerId: string;
+    authUserId: string;
+    productRole: string;
+    firstName?: string;
+    lastName?: string;
+  }) {
+    const employer = await this.prisma.employer.findUnique({ where: { id: input.employerId } });
+    if (!employer) {
+      throw new NotFoundException('Empresa demo no encontrada');
+    }
+    await this.upsertMember({
+      employerId: employer.id,
+      authUserId: input.authUserId,
+      productRole: input.productRole === 'EMPLOYER_ADMIN' ? 'EMPLOYER_ADMIN' : 'EMPLOYER_BILLING',
+      firstName: input.firstName,
+      lastName: input.lastName,
+    });
+    return { ok: true, employerId: employer.id };
+  }
+
   private async assertEmployerAdmin(authUserId: string, employerId: string) {
     const employer = await this.prisma.employer.findUnique({ where: { id: employerId } });
     if (!employer) {
