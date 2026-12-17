@@ -157,7 +157,7 @@ export class EmployerEmployeeAffiliateInvitesService {
     const { authUserId, patientId } = accountExists
       ? await this.authClient.linkPatientForAffiliateInvite(linkParams)
       : await (async () => {
-          const password = dto.password?.trim() ?? '';
+          const password = dto.password ?? '';
           if (password.length < 8) {
             throw new BadRequestException(
               'Define una contraseña de al menos 8 caracteres para crear tu cuenta.',
